@@ -327,7 +327,7 @@ export default function App() {
               onClick={handleInstallBannerUpdate}
               title={
                 !availableUpdate.assetApiUrl
-                  ? 'No KiraRS.exe asset attached to this preview release'
+                  ? 'No KiraRS.exe asset attached to this release'
                   : 'Download and install update'
               }
               className="rounded bg-emerald-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
