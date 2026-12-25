@@ -75,4 +75,6 @@ Outputs to `Release/`:
 
 ## License
 
-© Aetherysoo.
+**Internal & Private Use Only** — © Aetherysoo. All rights reserved.
+
+This software is intended solely for internal and private use. Unauthorized copying, redistribution, modification, or commercial use without prior permission is prohibited.
