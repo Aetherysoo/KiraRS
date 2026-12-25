@@ -242,7 +242,6 @@ export default function App() {
   }, [session?.sessionId, session?.dbPath, loadMasterData]);
 
   useEffect(() => {
-    if (!session) return;
     let cancelled = false;
     void tauriApi
       .appCheckUpdate({ repo: 'Aetherysoo/KiraRS', token: null })
@@ -257,7 +256,7 @@ export default function App() {
     return () => {
       cancelled = true;
     };
-  }, [session?.sessionId]);
+  }, []);
 
   const handleInstallBannerUpdate = async () => {
     if (!availableUpdate?.assetApiUrl) return;
@@ -277,12 +276,51 @@ export default function App() {
 
   if (!session) {
     return (
-      <CompanyLauncher
-        onOpened={(opened) => {
-          setSession(opened);
-          setActiveTab('vouchers');
-        }}
-      />
+      <div className="min-h-screen bg-slate-100 flex flex-col">
+        {availableUpdate && !updateBannerDismissed && (
+          <div className="no-print mx-auto mt-4 w-full max-w-4xl px-6">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-blue-300 bg-blue-50 px-4 py-2.5 text-xs text-blue-950 shadow-xs">
+              <div>
+                <span className="font-bold">
+                  New Update Available ({availableUpdate.releaseTag})
+                </span>
+                <span className="text-blue-800 ml-2">
+                  You are running v{availableUpdate.currentVersion}.
+                  {availableUpdate.assetSize
+                    ? ` Update size: ${(availableUpdate.assetSize / (1024 * 1024)).toFixed(1)} MB.`
+                    : ''}
+                </span>
+              </div>
+              <div className="flex items-center gap-2">
+                {availableUpdate.assetApiUrl && (
+                  <button
+                    type="button"
+                    disabled={installingBannerUpdate}
+                    onClick={handleInstallBannerUpdate}
+                    className="rounded bg-blue-600 px-3 py-1 text-xs font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
+                  >
+                    {installingBannerUpdate ? 'Updating...' : 'Update Now'}
+                  </button>
+                )}
+                <button
+                  type="button"
+                  disabled={installingBannerUpdate}
+                  onClick={() => setUpdateBannerDismissed(true)}
+                  className="rounded px-2 py-1 text-xs text-blue-700 hover:bg-blue-100 disabled:opacity-50"
+                >
+                  Later
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+        <CompanyLauncher
+          onOpened={(opened) => {
+            setSession(opened);
+            setActiveTab('vouchers');
+          }}
+        />
+      </div>
     );
   }
 
