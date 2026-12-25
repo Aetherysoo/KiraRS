@@ -19,10 +19,18 @@ try {
     if ((Get-FileHash $cab).Hash -ne '6B8A580170CDF6E49D984178564AB298D95069D57165627F623DA4B5A2D80192') {
         throw 'Unexpected WebView2 package checksum'
     }
+    $csc = "$env:windir\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
     New-Item -ItemType Directory -Force PortableRelease | Out-Null
-    & "$env:windir\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /target:winexe /platform:x64 /optimize+ /win32icon:src-tauri\icons\icon.ico /out:PortableRelease\KiraRS.exe /resource:src-tauri\target\release\KiraRS.exe,KiraRS.exe /resource:src-tauri\target\release\WebView2Loader.dll,WebView2Loader.dll "/resource:$cab,webview.cab" portable\Launcher.cs
-    if ($LASTEXITCODE) { throw 'Launcher compilation failed' }
-    Get-Item PortableRelease\KiraRS.exe | Select-Object FullName, Length
+
+    # 1. Lite single-file EXE (~14.5 MB): embeds KiraRS.exe + WebView2Loader.dll (uses system WebView2)
+    & $csc /nologo /target:winexe /platform:x64 /optimize+ /win32icon:src-tauri\icons\icon.ico /out:PortableRelease\KiraRS-Lite.exe /resource:src-tauri\target\release\KiraRS.exe,KiraRS.exe /resource:src-tauri\target\release\WebView2Loader.dll,WebView2Loader.dll portable\Launcher.cs
+    if ($LASTEXITCODE) { throw 'Lite launcher compilation failed' }
+
+    # 2. Full offline portable EXE (~431 MB): also embeds WebView2 Fixed Version Runtime
+    & $csc /nologo /target:winexe /platform:x64 /optimize+ /win32icon:src-tauri\icons\icon.ico /out:PortableRelease\KiraRS-Portable-With-WebView2.exe /resource:src-tauri\target\release\KiraRS.exe,KiraRS.exe /resource:src-tauri\target\release\WebView2Loader.dll,WebView2Loader.dll "/resource:$cab,webview.cab" portable\Launcher.cs
+    if ($LASTEXITCODE) { throw 'Full portable launcher compilation failed' }
+
+    Get-Item PortableRelease\KiraRS-Lite.exe, PortableRelease\KiraRS-Portable-With-WebView2.exe | Select-Object FullName, Length
 } finally {
     Pop-Location
 }
