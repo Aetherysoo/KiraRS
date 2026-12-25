@@ -3,6 +3,7 @@ import { tauriApi } from './api/tauri';
 import { ErrorBanner } from './components/ErrorBanner';
 import { InfoTooltip } from './components/InfoTooltip';
 import { KiraLogo } from './components/KiraLogo';
+import { Modal } from './components/Modal';
 import { ChartOfAccountsPage } from './pages/ChartOfAccountsPage';
 import { CompanyLauncher } from './pages/CompanyLauncher';
 import { CompanySettingsPage } from './pages/CompanySettingsPage';
@@ -172,6 +173,7 @@ export default function App() {
   const [allowDelete, setAllowDelete] = useState(false);
   const [availableUpdate, setAvailableUpdate] = useState<UpdateCheckResult | null>(null);
   const [updateBannerDismissed, setUpdateBannerDismissed] = useState(false);
+  const [updateDetailsOpen, setUpdateDetailsOpen] = useState(false);
   const [installingBannerUpdate, setInstallingBannerUpdate] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(() => {
     try {
@@ -274,6 +276,66 @@ export default function App() {
     }
   };
 
+  const updateDetailsModal = (
+    <Modal
+      open={updateDetailsOpen && !!availableUpdate}
+      title={
+        availableUpdate
+          ? `Update Available: ${availableUpdate.releaseTag}`
+          : 'Update Details'
+      }
+      maxWidthClass="max-w-lg"
+      onClose={() => {
+        if (!installingBannerUpdate) setUpdateDetailsOpen(false);
+      }}
+    >
+      {availableUpdate && (
+        <div className="space-y-4 text-xs text-slate-700">
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded border border-blue-200 bg-blue-50 px-3 py-2 text-blue-950">
+            <span>
+              <strong>Current:</strong> v{availableUpdate.currentVersion} &rarr;{' '}
+              <strong>Latest:</strong> {availableUpdate.releaseTag}
+            </span>
+            {availableUpdate.assetSize && (
+              <span className="font-mono text-[11px] text-blue-800">
+                {(availableUpdate.assetSize / (1024 * 1024)).toFixed(1)} MB
+              </span>
+            )}
+          </div>
+
+          {availableUpdate.releaseNotes ? (
+            <div className="max-h-64 overflow-y-auto whitespace-pre-wrap rounded border border-slate-200 bg-slate-50 p-3 text-[11px] text-slate-700">
+              {availableUpdate.releaseNotes}
+            </div>
+          ) : (
+            <p className="text-slate-500 italic">No release notes provided.</p>
+          )}
+
+          <div className="flex justify-end gap-2 pt-2">
+            <button
+              type="button"
+              disabled={installingBannerUpdate}
+              onClick={() => setUpdateDetailsOpen(false)}
+              className="rounded border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+            >
+              Close
+            </button>
+            {availableUpdate.assetApiUrl && (
+              <button
+                type="button"
+                disabled={installingBannerUpdate}
+                onClick={handleInstallBannerUpdate}
+                className="rounded bg-emerald-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
+              >
+                {installingBannerUpdate ? 'Downloading & Restarting...' : 'Update Now'}
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+    </Modal>
+  );
+
   if (!session) {
     return (
       <div className="min-h-screen bg-slate-100 flex flex-col">
@@ -304,6 +366,13 @@ export default function App() {
                 )}
                 <button
                   type="button"
+                  onClick={() => setUpdateDetailsOpen(true)}
+                  className="rounded border border-blue-300 bg-white px-2.5 py-1 text-xs font-medium text-blue-800 hover:bg-blue-100"
+                >
+                  Details
+                </button>
+                <button
+                  type="button"
                   disabled={installingBannerUpdate}
                   onClick={() => setUpdateBannerDismissed(true)}
                   className="rounded px-2 py-1 text-xs text-blue-700 hover:bg-blue-100 disabled:opacity-50"
@@ -320,6 +389,7 @@ export default function App() {
             setActiveTab('vouchers');
           }}
         />
+        {updateDetailsModal}
       </div>
     );
   }
@@ -521,7 +591,7 @@ export default function App() {
                 )}
                 <button
                   type="button"
-                  onClick={() => setActiveTab('company')}
+                  onClick={() => setUpdateDetailsOpen(true)}
                   className="rounded border border-blue-300 bg-white px-2.5 py-1 text-xs font-medium text-blue-800 hover:bg-blue-100"
                 >
                   Details
@@ -612,6 +682,7 @@ export default function App() {
           )}
         </main>
       </div>
+      {updateDetailsModal}
     </div>
   );
 }
