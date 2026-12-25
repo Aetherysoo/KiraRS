@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { tauriApi, type FiscalYearInput } from '../api/tauri';
 import { ErrorBanner } from '../components/ErrorBanner';
 import { Modal } from '../components/Modal';
+import { ReleaseNotesView } from '../components/ReleaseNotesView';
 import { StatusBadge } from '../components/StatusBadge';
 import { removeRecentCompany } from './CompanyLauncher';
 import type {
@@ -546,8 +547,8 @@ export const CompanySettingsPage: React.FC<CompanySettingsPageProps> = ({
                 )}
               </div>
               {updateResult.releaseNotes && (
-                <div className="max-h-36 overflow-y-auto whitespace-pre-wrap rounded bg-white/80 p-2 text-[11px] text-slate-700 border border-blue-100">
-                  {updateResult.releaseNotes}
+                <div className="max-h-40 overflow-y-auto rounded bg-white/80 p-2.5 border border-blue-100">
+                  <ReleaseNotesView notes={updateResult.releaseNotes} maxLines={5} />
                 </div>
               )}
               {!updateResult.assetApiUrl && (

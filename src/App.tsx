@@ -4,6 +4,7 @@ import { ErrorBanner } from './components/ErrorBanner';
 import { InfoTooltip } from './components/InfoTooltip';
 import { KiraLogo } from './components/KiraLogo';
 import { Modal } from './components/Modal';
+import { ReleaseNotesView } from './components/ReleaseNotesView';
 import { ChartOfAccountsPage } from './pages/ChartOfAccountsPage';
 import { CompanyLauncher } from './pages/CompanyLauncher';
 import { CompanySettingsPage } from './pages/CompanySettingsPage';
@@ -304,8 +305,8 @@ export default function App() {
           </div>
 
           {availableUpdate.releaseNotes ? (
-            <div className="max-h-64 overflow-y-auto whitespace-pre-wrap rounded border border-slate-200 bg-slate-50 p-3 text-[11px] text-slate-700">
-              {availableUpdate.releaseNotes}
+            <div className="max-h-60 overflow-y-auto rounded border border-slate-200 bg-slate-50 p-3">
+              <ReleaseNotesView notes={availableUpdate.releaseNotes} maxLines={6} />
             </div>
           ) : (
             <p className="text-slate-500 italic">No release notes provided.</p>
