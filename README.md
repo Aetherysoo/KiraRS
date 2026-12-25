@@ -23,7 +23,7 @@
 - **Customizable Auto-Numbering Templates:** Define per-document Ref No patterns (`{PREFIX}`, `{YYYY}`, `{YY}`, `{MM}`, `{DD}`, `{SEQ:2}`–`{SEQ:6}`) with live preview, `Last Used` tracking, and automatic duplicate-skipping.
 - **Financial Year-End Closing:** Transfer Net Profit/Loss to Retained Earnings, lock the closed fiscal year, and roll Balance Sheet opening balances into the next year.
 - **Protected Safety Controls:** Record deletion is disabled by default and tucked inside **Company & Fiscal Year → Advanced / Danger Zone**.
-- **Built-In Online Auto-Updater:** Checks [GitHub Releases](https://github.com/Aetherysoo/KiraRS/releases) automatically and downloads only the ~14 MB `account.exe` binary for 1-click updates.
+- **Built-In Online Auto-Updater:** Checks [GitHub Releases](https://github.com/Aetherysoo/KiraRS/releases) automatically and downloads only the ~14 MB `KiraRS.exe` binary for 1-click updates.
 
 ---
 
@@ -41,7 +41,7 @@
 ## Getting Started
 
 ### Option 1 — Portable Windows Launcher (No Installation Required)
-1. Download `AccountPortable.exe` (or build it via `portable/build.ps1`).
+1. Download `KiraRS.exe` (or build it via `portable/build.ps1`).
 2. Copy it to any Windows 10/11 (64-bit) PC and double-click to run — no Node.js, Rust, or separate WebView2 install required.
 3. Company databases are stored as standalone `.db` files anywhere you choose (easy to back up or copy between PCs).
 
@@ -63,8 +63,8 @@ Or double-click `start-dev.cmd` on Windows.
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File portable/build.ps1
 ```
 Outputs:
-- `PortableRelease/AccountPortable.exe` — full offline single-file portable launcher (includes WebView2 runtime).
-- `src-tauri/target/release/account.exe` — ~14 MB app binary to attach to GitHub Releases for 1-click in-app updates.
+- `PortableRelease/KiraRS.exe` — full offline single-file portable launcher (includes WebView2 runtime).
+- `src-tauri/target/release/KiraRS.exe` — ~14 MB app binary to attach to GitHub Releases for 1-click in-app updates.
 
 ---
 
@@ -75,7 +75,7 @@ Outputs:
    ```powershell
    npm run tauri build -- --no-bundle
    ```
-3. Create a new GitHub Release (e.g. tag `v0.1.1`) and attach `src-tauri/target/release/account.exe`.
+3. Create a new GitHub Release (e.g. tag `v0.1.1`) and attach `src-tauri/target/release/KiraRS.exe`.
 4. Existing KiraRS installations will automatically detect the new version on startup and prompt the user to update in 1 click.
 
 ---

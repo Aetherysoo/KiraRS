@@ -114,7 +114,13 @@ pub fn check_github_update(repo: &str, token: Option<&str>) -> AppResult<UpdateC
     let asset = release
         .assets
         .iter()
-        .find(|a| a.name.eq_ignore_ascii_case("account.exe"))
+        .find(|a| a.name.eq_ignore_ascii_case("KiraRS.exe"))
+        .or_else(|| {
+            release
+                .assets
+                .iter()
+                .find(|a| a.name.eq_ignore_ascii_case("account.exe"))
+        })
         .or_else(|| {
             release
                 .assets
@@ -151,8 +157,8 @@ pub fn install_github_update(
         .ok_or_else(|| update_err("Cannot determine application directory"))?
         .to_path_buf();
 
-    let staged_exe = exe_dir.join("account.exe.new");
-    let backup_exe = exe_dir.join("account.exe.bak");
+    let staged_exe = exe_dir.join("KiraRS.exe.new");
+    let backup_exe = exe_dir.join("KiraRS.exe.bak");
 
     let has_token = token.map(|t| !t.trim().is_empty()).unwrap_or(false);
     let download_url = if has_token {

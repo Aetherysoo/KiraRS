@@ -20,9 +20,9 @@ try {
         throw 'Unexpected WebView2 package checksum'
     }
     New-Item -ItemType Directory -Force PortableRelease | Out-Null
-    & "$env:windir\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /target:winexe /platform:x64 /optimize+ /win32icon:src-tauri\icons\icon.ico /out:PortableRelease\AccountPortable.exe /resource:src-tauri\target\release\account.exe,account.exe /resource:src-tauri\target\release\WebView2Loader.dll,WebView2Loader.dll "/resource:$cab,webview.cab" portable\Launcher.cs
+    & "$env:windir\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /target:winexe /platform:x64 /optimize+ /win32icon:src-tauri\icons\icon.ico /out:PortableRelease\KiraRS.exe /resource:src-tauri\target\release\KiraRS.exe,KiraRS.exe /resource:src-tauri\target\release\WebView2Loader.dll,WebView2Loader.dll "/resource:$cab,webview.cab" portable\Launcher.cs
     if ($LASTEXITCODE) { throw 'Launcher compilation failed' }
-    Get-Item PortableRelease\AccountPortable.exe | Select-Object FullName, Length
+    Get-Item PortableRelease\KiraRS.exe | Select-Object FullName, Length
 } finally {
     Pop-Location
 }

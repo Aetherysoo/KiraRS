@@ -34,7 +34,7 @@ internal static class Launcher
         Directory.CreateDirectory(stage);
         try
         {
-            Unpack("account.exe", stage);
+            Unpack("KiraRS.exe", stage);
             Unpack("WebView2Loader.dll", stage);
             Unpack("webview.cab", stage);
             Run("expand.exe", "webview.cab -F:* -R .", stage);
@@ -59,7 +59,7 @@ internal static class Launcher
     {
         Application.EnableVisualStyles();
         string folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-            "AccountPortable", Assembly.GetExecutingAssembly().ManifestModule.ModuleVersionId.ToString("N"));
+            "KiraRS", Assembly.GetExecutingAssembly().ManifestModule.ModuleVersionId.ToString("N"));
         try
         {
             if (!Directory.Exists(folder))
@@ -80,7 +80,7 @@ internal static class Launcher
                     if (form.Tag is Exception) throw (Exception)form.Tag;
                 }
             }
-            var info = new ProcessStartInfo(Path.Combine(folder, "account.exe"))
+            var info = new ProcessStartInfo(Path.Combine(folder, "KiraRS.exe"))
                 { WorkingDirectory = folder, UseShellExecute = false };
             info.EnvironmentVariables["WEBVIEW2_BROWSER_EXECUTABLE_FOLDER"] = Path.Combine(folder, "WebView");
             Process.Start(info);

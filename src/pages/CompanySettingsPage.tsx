@@ -781,7 +781,7 @@ export const CompanySettingsPage: React.FC<CompanySettingsPageProps> = ({
               )}
               {!updateResult.assetApiUrl && (
                 <div className="text-[11px] text-amber-800">
-                  This release does not have an <code className="font-mono">account.exe</code> asset attached yet.
+                  This release does not have a <code className="font-mono">KiraRS.exe</code> asset attached yet.
                 </div>
               )}
             </div>
