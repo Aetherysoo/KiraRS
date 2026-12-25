@@ -13,6 +13,8 @@ import type {
 } from '../types/ipc';
 import { todayIsoDate, VOUCHER_KIND_LABELS } from '../utils/money';
 
+const UPDATE_REPO = 'Aetherysoo/KiraRS';
+
 function previewRefPattern(seq: DocSequence, isoDate: string): string {
   const tpl = seq.pattern.trim() || '{PREFIX}{YY}/{SEQ:3}';
   const yyyy = isoDate.length >= 4 ? isoDate.slice(0, 4) : '2026';
@@ -69,20 +71,6 @@ export const CompanySettingsPage: React.FC<CompanySettingsPageProps> = ({
   // Online Auto-Updater (GitHub Releases)
   const [updateModalOpen, setUpdateModalOpen] = useState(false);
   const [appVersion, setAppVersion] = useState('0.1.0');
-  const [updateRepo, setUpdateRepo] = useState<string>(() => {
-    try {
-      return window.localStorage.getItem('kirars_update_repo') || 'Aetherysoo/KiraRS';
-    } catch {
-      return 'Aetherysoo/KiraRS';
-    }
-  });
-  const [updateToken, setUpdateToken] = useState<string>(() => {
-    try {
-      return window.localStorage.getItem('kirars_update_token') || '';
-    } catch {
-      return '';
-    }
-  });
   const [checkingUpdate, setCheckingUpdate] = useState(false);
   const [installingUpdate, setInstallingUpdate] = useState(false);
   const [updateResult, setUpdateResult] = useState<UpdateCheckResult | null>(null);
@@ -168,15 +156,9 @@ export const CompanySettingsPage: React.FC<CompanySettingsPageProps> = ({
     setUpdateResult(null);
     setCheckingUpdate(true);
     try {
-      try {
-        window.localStorage.setItem('kirars_update_repo', updateRepo.trim());
-        window.localStorage.setItem('kirars_update_token', updateToken.trim());
-      } catch {
-        // ignore storage errors
-      }
       const res = await tauriApi.appCheckUpdate({
-        repo: updateRepo.trim(),
-        token: updateToken.trim() || null,
+        repo: UPDATE_REPO,
+        token: null,
       });
       setUpdateResult(res);
       if (!res.updateAvailable) {
@@ -198,7 +180,7 @@ export const CompanySettingsPage: React.FC<CompanySettingsPageProps> = ({
       const msg = await tauriApi.appInstallUpdate({
         assetApiUrl: updateResult.assetApiUrl,
         assetBrowserUrl: updateResult.assetBrowserUrl ?? null,
-        token: updateToken.trim() || null,
+        token: null,
       });
       setUpdateStatusMsg(msg);
     } catch (err) {
@@ -720,41 +702,15 @@ export const CompanySettingsPage: React.FC<CompanySettingsPageProps> = ({
       <Modal
         open={updateModalOpen}
         title={`App Updates (Current: v${appVersion})`}
-        maxWidthClass="max-w-xl"
+        maxWidthClass="max-w-lg"
         onClose={() => {
           if (!checkingUpdate && !installingUpdate) setUpdateModalOpen(false);
         }}
       >
         <div className="space-y-4 text-xs text-slate-700">
-          <div className="space-y-3">
-            <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">
-                GitHub Repository (owner/repo)
-              </label>
-              <input
-                type="text"
-                value={updateRepo}
-                onChange={(e) => setUpdateRepo(e.target.value)}
-                placeholder="Aetherysoo/KiraRS"
-                className="w-full rounded border border-slate-300 px-3 py-1.5 text-xs font-mono"
-              />
-            </div>
-
-            <details className="text-[11px] text-slate-500">
-              <summary className="cursor-pointer select-none hover:text-slate-700">
-                GitHub Token (optional — only needed for private repositories)
-              </summary>
-              <div className="mt-2">
-                <input
-                  type="password"
-                  value={updateToken}
-                  onChange={(e) => setUpdateToken(e.target.value)}
-                  placeholder="Optional token for private repos"
-                  className="w-full rounded border border-slate-300 px-3 py-1.5 text-xs font-mono text-slate-800"
-                />
-              </div>
-            </details>
-          </div>
+          <p className="text-slate-600">
+            Click <strong>Check for Updates</strong> to see if a newer version of KiraRS is available.
+          </p>
 
           {updateStatusMsg && (
             <div className="rounded border border-emerald-300 bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-800">
@@ -775,7 +731,7 @@ export const CompanySettingsPage: React.FC<CompanySettingsPageProps> = ({
                 )}
               </div>
               {updateResult.releaseNotes && (
-                <div className="max-h-32 overflow-y-auto whitespace-pre-wrap rounded bg-white/80 p-2 text-[11px] text-slate-700 border border-blue-100">
+                <div className="max-h-36 overflow-y-auto whitespace-pre-wrap rounded bg-white/80 p-2 text-[11px] text-slate-700 border border-blue-100">
                   {updateResult.releaseNotes}
                 </div>
               )}
@@ -798,7 +754,7 @@ export const CompanySettingsPage: React.FC<CompanySettingsPageProps> = ({
             </button>
             <button
               type="button"
-              disabled={checkingUpdate || installingUpdate || !updateRepo.trim()}
+              disabled={checkingUpdate || installingUpdate}
               onClick={handleCheckUpdate}
               className="rounded border border-blue-600 bg-white px-3.5 py-1.5 text-xs font-semibold text-blue-700 hover:bg-blue-50 disabled:opacity-50"
             >

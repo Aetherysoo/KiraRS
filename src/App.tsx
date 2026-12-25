@@ -244,22 +244,16 @@ export default function App() {
   useEffect(() => {
     if (!session) return;
     let cancelled = false;
-    try {
-      const repo = window.localStorage.getItem('kirars_update_repo') || 'Aetherysoo/KiraRS';
-      const token = (window.localStorage.getItem('kirars_update_token') || '').trim();
-      void tauriApi
-        .appCheckUpdate({ repo, token: token || null })
-        .then((res) => {
-          if (!cancelled && res.updateAvailable) {
-            setAvailableUpdate(res);
-          }
-        })
-        .catch(() => {
-          // Silent background check; user can inspect errors manually in Settings
-        });
-    } catch {
-      // ignore storage errors
-    }
+    void tauriApi
+      .appCheckUpdate({ repo: 'Aetherysoo/KiraRS', token: null })
+      .then((res) => {
+        if (!cancelled && res.updateAvailable) {
+          setAvailableUpdate(res);
+        }
+      })
+      .catch(() => {
+        // Silent background check; user can inspect errors manually in Settings
+      });
     return () => {
       cancelled = true;
     };
@@ -270,11 +264,10 @@ export default function App() {
     setInstallingBannerUpdate(true);
     setMasterError(null);
     try {
-      const token = (window.localStorage.getItem('kirars_update_token') || '').trim();
       await tauriApi.appInstallUpdate({
         assetApiUrl: availableUpdate.assetApiUrl,
         assetBrowserUrl: availableUpdate.assetBrowserUrl ?? null,
-        token: token || null,
+        token: null,
       });
     } catch (err) {
       setMasterError(err);
