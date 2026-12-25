@@ -69,8 +69,7 @@ export const CompanySettingsPage: React.FC<CompanySettingsPageProps> = ({
   const [savingProfile, setSavingProfile] = useState(false);
 
   // Online Auto-Updater (GitHub Releases)
-  const [updateModalOpen, setUpdateModalOpen] = useState(false);
-  const [appVersion, setAppVersion] = useState('0.1.0');
+  const [appVersion, setAppVersion] = useState('0.1.1');
   const [checkingUpdate, setCheckingUpdate] = useState(false);
   const [installingUpdate, setInstallingUpdate] = useState(false);
   const [updateResult, setUpdateResult] = useState<UpdateCheckResult | null>(null);
@@ -491,27 +490,69 @@ export const CompanySettingsPage: React.FC<CompanySettingsPageProps> = ({
           </button>
         </div>
 
-        {/* App Updates (GitHub Releases) */}
-        <div className="mt-4 pt-3 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <div className="text-xs font-bold text-slate-800">
-              App Updates (Current: v{appVersion})
+        {/* App Updates (Direct Check Inline) */}
+        <div className="mt-4 pt-3 border-t border-slate-200 space-y-2.5">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div className="text-xs font-bold text-slate-800">
+                App Updates (Current: v{appVersion})
+              </div>
+              <p className="text-[11px] text-slate-500">
+                Check for new versions and install updates directly from GitHub Releases.
+              </p>
             </div>
-            <p className="text-[11px] text-slate-500">
-              Check for new versions and install updates directly from GitHub Releases.
-            </p>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                disabled={checkingUpdate || installingUpdate}
+                onClick={handleCheckUpdate}
+                className="rounded border border-blue-300 bg-blue-50 px-3 py-1.5 text-xs font-semibold text-blue-700 hover:bg-blue-100 disabled:opacity-50"
+              >
+                {checkingUpdate ? 'Checking...' : 'Check for Updates'}
+              </button>
+              {updateResult?.updateAvailable && updateResult.assetApiUrl && (
+                <button
+                  type="button"
+                  disabled={installingUpdate}
+                  onClick={handleInstallUpdate}
+                  className="rounded bg-emerald-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
+                >
+                  {installingUpdate ? 'Updating...' : `Update to ${updateResult.releaseTag}`}
+                </button>
+              )}
+            </div>
           </div>
-          <button
-            type="button"
-            onClick={() => {
-              setUpdateResult(null);
-              setUpdateStatusMsg(null);
-              setUpdateModalOpen(true);
-            }}
-            className="rounded border border-blue-300 bg-blue-50 px-3 py-1.5 text-xs font-semibold text-blue-700 hover:bg-blue-100"
-          >
-            Check for Updates...
-          </button>
+
+          {updateStatusMsg && (
+            <div className="rounded border border-emerald-300 bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-800">
+              {updateStatusMsg}
+            </div>
+          )}
+
+          {updateResult && updateResult.updateAvailable && (
+            <div className="rounded-lg border border-blue-200 bg-blue-50 p-3 space-y-2 text-xs">
+              <div className="flex items-center justify-between">
+                <span className="font-bold text-blue-900">
+                  Update Available: {updateResult.releaseTag}
+                </span>
+                {updateResult.assetSize && (
+                  <span className="font-mono text-[11px] text-blue-700">
+                    {(updateResult.assetSize / (1024 * 1024)).toFixed(1)} MB
+                  </span>
+                )}
+              </div>
+              {updateResult.releaseNotes && (
+                <div className="max-h-36 overflow-y-auto whitespace-pre-wrap rounded bg-white/80 p-2 text-[11px] text-slate-700 border border-blue-100">
+                  {updateResult.releaseNotes}
+                </div>
+              )}
+              {!updateResult.assetApiUrl && (
+                <div className="text-[11px] text-amber-800">
+                  This release does not have a <code className="font-mono">KiraRS.exe</code> asset attached yet.
+                </div>
+              )}
+            </div>
+          )}
         </div>
 
         {/* Delete Permission Toggle */}
@@ -694,82 +735,6 @@ export const CompanySettingsPage: React.FC<CompanySettingsPageProps> = ({
             >
               {savingSeqs ? 'Saving...' : 'Save Templates'}
             </button>
-          </div>
-        </div>
-      </Modal>
-
-      {/* Online Auto-Updater Modal */}
-      <Modal
-        open={updateModalOpen}
-        title={`App Updates (Current: v${appVersion})`}
-        maxWidthClass="max-w-lg"
-        onClose={() => {
-          if (!checkingUpdate && !installingUpdate) setUpdateModalOpen(false);
-        }}
-      >
-        <div className="space-y-4 text-xs text-slate-700">
-          <p className="text-slate-600">
-            Click <strong>Check for Updates</strong> to see if a newer version of KiraRS is available.
-          </p>
-
-          {updateStatusMsg && (
-            <div className="rounded border border-emerald-300 bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-800">
-              {updateStatusMsg}
-            </div>
-          )}
-
-          {updateResult && updateResult.updateAvailable && (
-            <div className="rounded-lg border border-blue-200 bg-blue-50 p-3 space-y-2">
-              <div className="flex items-center justify-between">
-                <span className="font-bold text-blue-900">
-                  Update Available: {updateResult.releaseTag}
-                </span>
-                {updateResult.assetSize && (
-                  <span className="font-mono text-[11px] text-blue-700">
-                    {(updateResult.assetSize / (1024 * 1024)).toFixed(1)} MB
-                  </span>
-                )}
-              </div>
-              {updateResult.releaseNotes && (
-                <div className="max-h-36 overflow-y-auto whitespace-pre-wrap rounded bg-white/80 p-2 text-[11px] text-slate-700 border border-blue-100">
-                  {updateResult.releaseNotes}
-                </div>
-              )}
-              {!updateResult.assetApiUrl && (
-                <div className="text-[11px] text-amber-800">
-                  This release does not have a <code className="font-mono">KiraRS.exe</code> asset attached yet.
-                </div>
-              )}
-            </div>
-          )}
-
-          <div className="flex justify-end gap-2 pt-2">
-            <button
-              type="button"
-              disabled={checkingUpdate || installingUpdate}
-              onClick={() => setUpdateModalOpen(false)}
-              className="rounded border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50"
-            >
-              Close
-            </button>
-            <button
-              type="button"
-              disabled={checkingUpdate || installingUpdate}
-              onClick={handleCheckUpdate}
-              className="rounded border border-blue-600 bg-white px-3.5 py-1.5 text-xs font-semibold text-blue-700 hover:bg-blue-50 disabled:opacity-50"
-            >
-              {checkingUpdate ? 'Checking...' : 'Check for Updates'}
-            </button>
-            {updateResult?.updateAvailable && updateResult.assetApiUrl && (
-              <button
-                type="button"
-                disabled={installingUpdate}
-                onClick={handleInstallUpdate}
-                className="rounded bg-emerald-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
-              >
-                {installingUpdate ? 'Downloading & Restarting...' : 'Download & Install Update'}
-              </button>
-            )}
           </div>
         </div>
       </Modal>
