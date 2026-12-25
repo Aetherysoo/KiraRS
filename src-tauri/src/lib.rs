@@ -31,8 +31,6 @@ pub fn run() {
             commands::document_post,
             commands::document_reverse,
             commands::document_delete,
-            commands::import_preview,
-            commands::import_commit,
             commands::open_item_list,
             commands::allocation_apply,
             commands::allocation_list,
@@ -58,8 +56,7 @@ mod tests {
         CsvExportRequest, DocumentRecord, JournalLine, PartyInput, ReportFilter,
         YearCloseCommitRequest,
     };
-    use crate::service::{csv_export, dbf_import, knockoff, masters, posting, reports, yearend};
-    use std::path::Path;
+    use crate::service::{csv_export, knockoff, masters, posting, reports, yearend};
     use tempfile::tempdir;
 
     fn setup_test_company() -> (tempfile::TempDir, rusqlite::Connection, i64, i64) {
@@ -280,76 +277,6 @@ mod tests {
         assert_eq!(&bytes[0..3], &[0xEF, 0xBB, 0xBF]);
         let content = String::from_utf8(bytes[3..].to_vec()).unwrap();
         assert!(content.contains("\"AmBank, \"\"Main\"\" Branch\""));
-    }
-
-    #[test]
-    fn co7_dbf_import_matches_measured_fy2025_parity() {
-        let co7_dir = r"C:\Users\alvin\Downloads\co7\co7";
-        if !Path::new(co7_dir).exists() {
-            return;
-        }
-        let dir = tempdir().unwrap();
-        let db_path = dir.path().join("co7.db");
-        let mut conn = open_connection(&db_path).unwrap();
-
-        let preview = dbf_import::preview_wkacc_import(&conn, co7_dir).unwrap();
-        assert!(!preview.already_imported);
-        assert_eq!(preview.company_name, "TANI DAN RAKAN RAKAN SDN BHD");
-        assert_eq!(preview.gross_debit, "408213.90");
-        assert_eq!(preview.gross_credit, "408213.90");
-        assert!(preview
-            .exceptions
-            .iter()
-            .any(|e| e.category == "UNBALANCED_DOCUMENT" && e.source_id == "DJS/2601-008"));
-        assert!(preview
-            .exceptions
-            .iter()
-            .any(|e| e.category == "RECONSTRUCTED_HEADER" && e.source_id == "BC25/009"));
-
-        let commit = dbf_import::commit_wkacc_import(&mut conn, co7_dir).unwrap();
-        assert!(commit.batch_id > 0);
-
-        // Duplicate import must be rejected
-        assert!(dbf_import::commit_wkacc_import(&mut conn, co7_dir).is_err());
-
-        // Verify FY2025 active GL lines (176) and distinct docs (70)
-        let fy25_lines: i64 = conn
-            .query_row(
-                "SELECT COUNT(*) FROM journal_lines l JOIN documents d ON d.id = l.document_id
-                 WHERE d.status = 'POSTED' AND d.date <= '2025-12-31'",
-                [],
-                |r| r.get(0),
-            )
-            .unwrap();
-        let fy25_docs: i64 = conn
-            .query_row(
-                "SELECT COUNT(*) FROM documents WHERE status = 'POSTED' AND date <= '2025-12-31'",
-                [],
-                |r| r.get(0),
-            )
-            .unwrap();
-        assert_eq!(fy25_lines, 176);
-        assert_eq!(fy25_docs, 70);
-
-        // Verify Trial Balance through 2025-12-31: gross = 408213.90, net = 322303.22
-        let tb = reports::run_report(
-            &conn,
-            &ReportFilter {
-                kind: "TRIAL_BALANCE".into(),
-                date_from: None,
-                date_to: "2025-12-31".into(),
-                account_code_from: None,
-                account_code_to: None,
-                party_id: None,
-                party_kind: None,
-                include_zero_balances: false,
-            },
-        )
-        .unwrap();
-        assert_eq!(tb.total_gross_debit.as_deref(), Some("408213.90"));
-        assert_eq!(tb.total_gross_credit.as_deref(), Some("408213.90"));
-        assert_eq!(tb.total_net_debit.as_deref(), Some("322303.22"));
-        assert_eq!(tb.total_net_credit.as_deref(), Some("322303.22"));
     }
 
     #[test]
@@ -1022,8 +949,8 @@ mod tests {
     }
 
     #[test]
-    fn closed_period_protection_blocks_fy_edits_overlaps_and_dbf_import_with_rollback() {
-        let (_dir, mut conn, _bank_id, _sales_id) = setup_test_company();
+    fn closed_period_protection_blocks_fy_edits_and_overlaps() {
+        let (_dir, conn, _bank_id, _sales_id) = setup_test_company();
         let fy = masters::list_fiscal_years(&conn).unwrap()[0].clone();
 
         // Overlapping FY must be rejected
@@ -1042,16 +969,6 @@ mod tests {
                 id: Some(fy.id), label: "FY2025".into(), start_date: "2025-01-01".into(), end_date: "2025-06-30".into(),
             },
         ).is_err());
-
-        // Attempting to import co7 into a DB with closed FY2025 must fail and roll back cleanly
-        let co7_dir = r"C:\Users\alvin\Downloads\co7\co7";
-        if Path::new(co7_dir).exists() {
-            assert!(dbf_import::commit_wkacc_import(&mut conn, co7_dir).is_err());
-            let doc_count: i64 = conn.query_row("SELECT COUNT(*) FROM documents", [], |r| r.get(0)).unwrap();
-            let batch_count: i64 = conn.query_row("SELECT COUNT(*) FROM import_batches", [], |r| r.get(0)).unwrap();
-            assert_eq!(doc_count, 0);
-            assert_eq!(batch_count, 0);
-        }
     }
 
     #[test]

@@ -4,11 +4,11 @@ use crate::models::{
     Account, AccountInput, AllocationRecord, AllocationRequest, AllocationResult, CompanyProfile,
     CompanyProfileInput, CompanySession, CsvExportRequest, CsvExportResult, DocSequence,
     DocSequenceInput, DocumentFilter, DocumentRecord, DocumentSummary, FiscalYear,
-    FiscalYearInput, ImportCommitResult, ImportPreview, OpenItem, Party, PartyInput, ReportFilter,
+    FiscalYearInput, OpenItem, Party, PartyInput, ReportFilter,
     ReportResult, UpdateCheckResult, YearCloseCommitRequest, YearCloseCommitResult,
     YearClosePreview,
 };
-use crate::service::{csv_export, dbf_import, knockoff, masters, posting, reports, updater, yearend};
+use crate::service::{csv_export, knockoff, masters, posting, reports, updater, yearend};
 use rusqlite::Connection;
 use std::collections::HashMap;
 use std::path::PathBuf;
@@ -262,26 +262,6 @@ pub fn document_reverse(
 pub fn document_delete(state: State<'_, AppState>, session_id: String, id: i64) -> AppResult<()> {
     let mut conn = state.open_session_conn(&session_id)?;
     posting::delete_draft_document(&mut conn, id)
-}
-
-#[tauri::command]
-pub fn import_preview(
-    state: State<'_, AppState>,
-    session_id: String,
-    source_dir: String,
-) -> AppResult<ImportPreview> {
-    let conn = state.open_session_conn(&session_id)?;
-    dbf_import::preview_wkacc_import(&conn, &source_dir)
-}
-
-#[tauri::command]
-pub fn import_commit(
-    state: State<'_, AppState>,
-    session_id: String,
-    source_dir: String,
-) -> AppResult<ImportCommitResult> {
-    let mut conn = state.open_session_conn(&session_id)?;
-    dbf_import::commit_wkacc_import(&mut conn, &source_dir)
 }
 
 #[tauri::command]

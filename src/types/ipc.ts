@@ -196,43 +196,6 @@ export interface DocumentFilter {
   search?: string;
 }
 
-// --- Legacy wkacc .DBF Import ---
-
-export interface ImportException {
-  id?: number;
-  severity: 'INFO' | 'WARNING' | 'QUARANTINE';
-  category: string;
-  sourceId: string;
-  message: string;
-}
-
-export interface ImportPreview {
-  sourceDir: string;
-  sourceKey: string;
-  alreadyImported: boolean;
-  companyName: string;
-  fiscalStart: IsoDate;
-  fiscalEnd: IsoDate;
-  accountsCount: number;
-  partiesCount: number;
-  documentsCount: number;
-  linesCount: number;
-  openItemsCount: number;
-  grossDebit: DecimalString;
-  grossCredit: DecimalString;
-  exceptions: ImportException[];
-}
-
-export interface ImportCommitResult {
-  batchId: number;
-  accountsImported: number;
-  partiesImported: number;
-  documentsImported: number;
-  linesImported: number;
-  openItemsImported: number;
-  exceptionsRecorded: number;
-}
-
 // --- AR/AP Open Items & Knock-Off (Phase 2) ---
 
 export interface OpenItem {

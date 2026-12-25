@@ -6,7 +6,6 @@ import { KiraLogo } from './components/KiraLogo';
 import { ChartOfAccountsPage } from './pages/ChartOfAccountsPage';
 import { CompanyLauncher } from './pages/CompanyLauncher';
 import { CompanySettingsPage } from './pages/CompanySettingsPage';
-import { ImportWizardPage } from './pages/ImportWizardPage';
 import { InvoicesPage } from './pages/InvoicesPage';
 import { KnockOffPage } from './pages/KnockOffPage';
 import { PartiesPage } from './pages/PartiesPage';
@@ -29,7 +28,6 @@ type NavTab =
   | 'accounts'
   | 'parties'
   | 'reports'
-  | 'import'
   | 'year_close'
   | 'company';
 
@@ -69,12 +67,6 @@ const NAV_ITEMS: Array<{ key: NavTab; label: string; group: string; tip: string 
     label: 'Financial Reports',
     group: 'Reports',
     tip: 'Run, print (A4/PDF), and export to CSV: General Ledger, Trial Balance, Profit & Loss, Balance Sheet, Aging, and Statements.',
-  },
-  {
-    key: 'import',
-    label: 'wkacc .DBF Import',
-    group: 'Tools',
-    tip: 'Preview and import legacy FoxPro wkacc.EXE company folders (e.g. co7) with automatic balance and exception checks.',
   },
   {
     key: 'year_close',
@@ -148,14 +140,6 @@ const NavIcon: React.FC<{ tab: NavTab }> = ({ tab }) => {
         <svg {...common}>
           <path d="M3 3v18h18" />
           <path d="M7 16v-5M12 16V8M17 16v-8" />
-        </svg>
-      );
-    case 'import':
-      return (
-        <svg {...common}>
-          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-          <polyline points="7 10 12 15 17 10" />
-          <line x1="12" y1="15" x2="12" y2="3" />
         </svg>
       );
     case 'year_close':
@@ -569,12 +553,6 @@ export default function App() {
               kind={activeReportKind}
               parties={parties}
               onKindChange={(rk) => setActiveReportKind(rk)}
-            />
-          )}
-          {activeTab === 'import' && (
-            <ImportWizardPage
-              session={session}
-              onImportCommitted={() => loadMasterData(session.sessionId)}
             />
           )}
           {activeTab === 'year_close' && (

@@ -15,8 +15,6 @@ import type {
   DocumentRecord,
   DocumentSummary,
   FiscalYear,
-  ImportCommitResult,
-  ImportPreview,
   IpcError,
   IsoDate,
   OpenItem,
@@ -246,21 +244,6 @@ export const tauriApi = {
 
   documentDelete(params: { sessionId: string; id: number }): Promise<void> {
     return callIpc<void>('document_delete', params);
-  },
-
-  // wkacc .DBF Import
-  importPreview(params: {
-    sessionId: string;
-    sourceDir: string;
-  }): Promise<ImportPreview> {
-    return callIpc<ImportPreview>('import_preview', params);
-  },
-
-  importCommit(params: {
-    sessionId: string;
-    sourceDir: string;
-  }): Promise<ImportCommitResult> {
-    return callIpc<ImportCommitResult>('import_commit', params);
   },
 
   // AR/AP Open Items & Knock-Off (Phase 2)

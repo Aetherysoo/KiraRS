@@ -3,7 +3,7 @@
   <h1>KiraRS</h1>
   <p>
     <strong>Fast, Offline-First Double-Entry Accounting Desktop Software</strong><br/>
-    Built with Rust, Tauri v2, SQLite, and React — designed for Malaysian SME accounting workflows &amp; legacy <code>wkacc.EXE</code> migration.
+    Built with Rust, Tauri v2, SQLite, and React — designed for Malaysian SME double-entry accounting workflows.
   </p>
 </div>
 
@@ -22,7 +22,6 @@
   - Native formatted **Excel (`.xlsx`)** workbooks (`#,##0.00;(#,##0.00)`) and UTF-8 BOM **CSV** export.
 - **Customizable Auto-Numbering Templates:** Define per-document Ref No patterns (`{PREFIX}`, `{YYYY}`, `{YY}`, `{MM}`, `{DD}`, `{SEQ:2}`–`{SEQ:6}`) with live preview, `Last Used` tracking, and automatic duplicate-skipping.
 - **Financial Year-End Closing:** Transfer Net Profit/Loss to Retained Earnings, lock the closed fiscal year, and roll Balance Sheet opening balances into the next year.
-- **Legacy `wkacc.EXE` `.DBF` Importer:** Preview and import legacy FoxPro company folders with automatic balance verification and exception logging.
 - **Protected Safety Controls:** Record deletion is disabled by default and tucked inside **Company & Fiscal Year → Advanced / Danger Zone**.
 - **Built-In Online Auto-Updater:** Checks [GitHub Releases](https://github.com/Aetherysoo/KiraRS/releases) automatically and downloads only the ~14 MB `account.exe` binary for 1-click updates.
 

@@ -258,47 +258,6 @@ pub struct DocumentFilter {
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
-pub struct ImportException {
-    pub id: Option<i64>,
-    pub severity: String, // INFO | WARNING | QUARANTINE
-    pub category: String,
-    pub source_id: String,
-    pub message: String,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct ImportPreview {
-    pub source_dir: String,
-    pub source_key: String,
-    pub already_imported: bool,
-    pub company_name: String,
-    pub fiscal_start: String,
-    pub fiscal_end: String,
-    pub accounts_count: usize,
-    pub parties_count: usize,
-    pub documents_count: usize,
-    pub lines_count: usize,
-    pub open_items_count: usize,
-    pub gross_debit: String,
-    pub gross_credit: String,
-    pub exceptions: Vec<ImportException>,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct ImportCommitResult {
-    pub batch_id: i64,
-    pub accounts_imported: usize,
-    pub parties_imported: usize,
-    pub documents_imported: usize,
-    pub lines_imported: usize,
-    pub open_items_imported: usize,
-    pub exceptions_recorded: usize,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
 pub struct ReportFilter {
     pub kind: String,
     pub date_from: Option<String>,

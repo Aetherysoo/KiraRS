@@ -154,7 +154,7 @@ export const CompanyLauncher: React.FC<CompanyLauncherProps> = ({ onOpened }) =>
             <div>
               <h1 className="text-lg font-bold tracking-tight">KiraRS</h1>
               <p className="text-xs text-slate-300">
-                Double-Entry Accounting Desktop &amp; wkacc Migration Suite
+                Double-Entry Accounting Desktop
               </p>
             </div>
           </div>
