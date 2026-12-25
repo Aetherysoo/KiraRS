@@ -152,13 +152,8 @@ pub fn install_github_update(
     token: Option<&str>,
 ) -> AppResult<String> {
     let current_exe = std::env::current_exe().map_err(AppError::from)?;
-    let exe_dir = current_exe
-        .parent()
-        .ok_or_else(|| update_err("Cannot determine application directory"))?
-        .to_path_buf();
-
-    let staged_exe = exe_dir.join("KiraRS.exe.new");
-    let backup_exe = exe_dir.join("KiraRS.exe.bak");
+    let pid = std::process::id();
+    let staged_exe = std::env::temp_dir().join(format!("KiraRS-update-{}.exe", pid));
 
     let has_token = token.map(|t| !t.trim().is_empty()).unwrap_or(false);
     let download_url = if has_token {
@@ -207,35 +202,31 @@ pub fn install_github_update(
         return Err(update_err("Downloaded file is not a valid Windows executable."));
     }
 
-    // Write a tiny detached PowerShell updater script that waits for this process to exit,
-    // swaps account.exe, and relaunches it with the same WebView2 environment.
-    let pid = std::process::id();
+    // Write a tiny detached PowerShell helper that waits for this process to exit,
+    // then launches the downloaded single-file KiraRS.exe with --update so it cleanly
+    // replaces %LOCALAPPDATA%\KiraRS\app\KiraRS-app.exe and relaunches KiraRS.
     let script_path: PathBuf = std::env::temp_dir().join(format!("kirars_update_{}.ps1", pid));
     let webview_folder = std::env::var("WEBVIEW2_BROWSER_EXECUTABLE_FOLDER").unwrap_or_default();
+    let _ = current_exe;
 
     let ps_script = format!(
         r#"$ErrorActionPreference = 'SilentlyContinue'
 $targetPid = {pid}
-$exe = '{exe}'
 $staged = '{staged}'
-$bak = '{bak}'
 $webview = '{webview}'
 for ($i = 0; $i -lt 40; $i++) {{
     if (!(Get-Process -Id $targetPid -ErrorAction SilentlyContinue)) {{ break }}
     Start-Sleep -Milliseconds 250
 }}
 Start-Sleep -Milliseconds 300
-if (Test-Path -LiteralPath $bak) {{ Remove-Item -LiteralPath $bak -Force }}
-Move-Item -LiteralPath $exe -Destination $bak -Force
-Move-Item -LiteralPath $staged -Destination $exe -Force
 if ($webview) {{ $env:WEBVIEW2_BROWSER_EXECUTABLE_FOLDER = $webview }}
-Start-Process -FilePath $exe -WorkingDirectory (Split-Path $exe)
+$p = Start-Process -FilePath $staged -ArgumentList '--update' -PassThru
+if ($p) {{ $p.WaitForExit(15000) | Out-Null }}
+Remove-Item -LiteralPath $staged -Force
 Remove-Item -LiteralPath $MyInvocation.MyCommand.Path -Force
 "#,
         pid = pid,
-        exe = current_exe.to_string_lossy().replace('\'', "''"),
         staged = staged_exe.to_string_lossy().replace('\'', "''"),
-        bak = backup_exe.to_string_lossy().replace('\'', "''"),
         webview = webview_folder.replace('\'', "''"),
     );
 

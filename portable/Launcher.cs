@@ -2,6 +2,7 @@ using System;
 using System.Diagnostics;
 using System.IO;
 using System.Reflection;
+using System.Threading;
 using System.Windows.Forms;
 
 internal static class Launcher
@@ -11,10 +12,10 @@ internal static class Launcher
         return Assembly.GetExecutingAssembly().GetManifestResourceInfo(name) != null;
     }
 
-    static void Unpack(string name, string directory)
+    static void Unpack(string resourceName, string destPath)
     {
-        using (var input = Assembly.GetExecutingAssembly().GetManifestResourceStream(name))
-        using (var output = File.Create(Path.Combine(directory, name)))
+        using (var input = Assembly.GetExecutingAssembly().GetManifestResourceStream(resourceName))
+        using (var output = File.Create(destPath))
             input.CopyTo(output);
     }
 
@@ -32,29 +33,24 @@ internal static class Launcher
         }
     }
 
-    static void Prepare(string folder, bool bundledWebView)
+    static void PrepareWebView(string webViewDir)
     {
-        if (Directory.Exists(folder)) return;
-        string stage = folder + "-" + Guid.NewGuid().ToString("N");
+        if (File.Exists(Path.Combine(webViewDir, "msedgewebview2.exe"))) return;
+        string stage = webViewDir + "-" + Guid.NewGuid().ToString("N");
         Directory.CreateDirectory(stage);
         try
         {
-            Unpack("KiraRS.exe", stage);
-            Unpack("WebView2Loader.dll", stage);
-            if (bundledWebView)
-            {
-                Unpack("webview.cab", stage);
-                Run("expand.exe", "webview.cab -F:* -R .", stage);
-                File.Delete(Path.Combine(stage, "webview.cab"));
-                string runtime = Directory.GetDirectories(stage, "Microsoft.WebView2.FixedVersionRuntime.*")[0];
-                if (!File.Exists(Path.Combine(runtime, "msedgewebview2.exe")))
-                    throw new IOException("Incomplete WebView2 runtime.");
-                Directory.Move(runtime, Path.Combine(stage, "WebView"));
-                // Windows 10 WebView2 sandbox processes need read and execute access.
-                Run("icacls.exe", "WebView /grant *S-1-15-2-2:(OI)(CI)(RX) *S-1-15-2-1:(OI)(CI)(RX)", stage);
-            }
-            try { Directory.Move(stage, folder); }
-            catch (IOException) { if (!Directory.Exists(folder)) throw; }
+            string cabPath = Path.Combine(stage, "webview.cab");
+            Unpack("webview.cab", cabPath);
+            Run("expand.exe", "webview.cab -F:* -R .", stage);
+            File.Delete(cabPath);
+            string runtime = Directory.GetDirectories(stage, "Microsoft.WebView2.FixedVersionRuntime.*")[0];
+            if (!File.Exists(Path.Combine(runtime, "msedgewebview2.exe")))
+                throw new IOException("Incomplete WebView2 runtime.");
+            if (Directory.Exists(webViewDir)) Directory.Delete(webViewDir, true);
+            Directory.Move(runtime, webViewDir);
+            // Windows 10 WebView2 sandbox processes need read and execute access.
+            Run("icacls.exe", "\"" + webViewDir + "\" /grant *S-1-15-2-2:(OI)(CI)(RX) *S-1-15-2-1:(OI)(CI)(RX)", stage);
         }
         finally
         {
@@ -62,44 +58,75 @@ internal static class Launcher
         }
     }
 
+    static void PrepareApp(string appDir, bool forceUpdate)
+    {
+        Directory.CreateDirectory(appDir);
+        string appExe = Path.Combine(appDir, "KiraRS-app.exe");
+        string loaderDll = Path.Combine(appDir, "WebView2Loader.dll");
+        if (!forceUpdate && File.Exists(appExe) && File.Exists(loaderDll)) return;
+
+        // Retry briefly in case the previous KiraRS-app.exe is still releasing its file lock
+        for (int attempt = 0; attempt < 20; attempt++)
+        {
+            try
+            {
+                Unpack("KiraRS-app.exe", appExe);
+                Unpack("WebView2Loader.dll", loaderDll);
+                return;
+            }
+            catch (IOException)
+            {
+                if (attempt == 19) throw;
+                Thread.Sleep(250);
+            }
+        }
+    }
+
     [STAThread]
-    static void Main()
+    static void Main(string[] args)
     {
         Application.EnableVisualStyles();
+        bool forceUpdate = false;
+        foreach (string a in args)
+        {
+            if (string.Equals(a, "--update", StringComparison.OrdinalIgnoreCase))
+                forceUpdate = true;
+        }
+
+        string rootDir = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+            "KiraRS");
+        string appDir = Path.Combine(rootDir, "app");
+        string webViewDir = Path.Combine(rootDir, "WebView");
         bool bundledWebView = HasResource("webview.cab");
-        string folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-            "KiraRS", Assembly.GetExecutingAssembly().ManifestModule.ModuleVersionId.ToString("N"));
+
         try
         {
-            if (!Directory.Exists(folder))
+            Directory.CreateDirectory(rootDir);
+            if (bundledWebView && !File.Exists(Path.Combine(webViewDir, "msedgewebview2.exe")))
             {
-                if (bundledWebView)
+                using (var form = new Form { Text = "KiraRS", Width = 400, Height = 115,
+                    StartPosition = FormStartPosition.CenterScreen, ControlBox = false,
+                    FormBorderStyle = FormBorderStyle.FixedDialog })
                 {
-                    using (var form = new Form { Text = "KiraRS", Width = 400, Height = 115,
-                        StartPosition = FormStartPosition.CenterScreen, ControlBox = false,
-                        FormBorderStyle = FormBorderStyle.FixedDialog })
-                    {
-                        form.Controls.Add(new Label { Dock = DockStyle.Fill, TextAlign = System.Drawing.ContentAlignment.MiddleCenter,
-                            Text = "Preparing KiraRS for first use. Please wait..." });
-                        form.Controls.Add(new ProgressBar { Dock = DockStyle.Bottom, Style = ProgressBarStyle.Marquee });
-                        form.Shown += async delegate {
-                            try { await System.Threading.Tasks.Task.Run(() => Prepare(folder, true)); }
-                            catch (Exception e) { form.Tag = e; }
-                            form.Close();
-                        };
-                        form.ShowDialog();
-                        if (form.Tag is Exception) throw (Exception)form.Tag;
-                    }
-                }
-                else
-                {
-                    Prepare(folder, false);
+                    form.Controls.Add(new Label { Dock = DockStyle.Fill, TextAlign = System.Drawing.ContentAlignment.MiddleCenter,
+                        Text = "Preparing KiraRS for first use. Please wait..." });
+                    form.Controls.Add(new ProgressBar { Dock = DockStyle.Bottom, Style = ProgressBarStyle.Marquee });
+                    form.Shown += async delegate {
+                        try { await System.Threading.Tasks.Task.Run(() => PrepareWebView(webViewDir)); }
+                        catch (Exception e) { form.Tag = e; }
+                        form.Close();
+                    };
+                    form.ShowDialog();
+                    if (form.Tag is Exception) throw (Exception)form.Tag;
                 }
             }
-            var info = new ProcessStartInfo(Path.Combine(folder, "KiraRS.exe"))
-                { WorkingDirectory = folder, UseShellExecute = false };
-            string webViewDir = Path.Combine(folder, "WebView");
-            if (Directory.Exists(webViewDir))
+
+            PrepareApp(appDir, forceUpdate);
+
+            var info = new ProcessStartInfo(Path.Combine(appDir, "KiraRS-app.exe"))
+                { WorkingDirectory = appDir, UseShellExecute = false };
+            if (File.Exists(Path.Combine(webViewDir, "msedgewebview2.exe")))
                 info.EnvironmentVariables["WEBVIEW2_BROWSER_EXECUTABLE_FOLDER"] = webViewDir;
             Process.Start(info);
         }

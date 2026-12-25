@@ -22,15 +22,15 @@ try {
     $csc = "$env:windir\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
     New-Item -ItemType Directory -Force PortableRelease | Out-Null
 
-    # 1. Lite single-file EXE (~14.5 MB): embeds KiraRS.exe + WebView2Loader.dll (uses system WebView2)
-    & $csc /nologo /target:winexe /platform:x64 /optimize+ /win32icon:src-tauri\icons\icon.ico /out:PortableRelease\KiraRS-Lite.exe /resource:src-tauri\target\release\KiraRS.exe,KiraRS.exe /resource:src-tauri\target\release\WebView2Loader.dll,WebView2Loader.dll portable\Launcher.cs
-    if ($LASTEXITCODE) { throw 'Lite launcher compilation failed' }
+    # 1. Main single-file EXE (~14.5 MB): embeds KiraRS-app.exe + WebView2Loader.dll (uses system WebView2)
+    & $csc /nologo /target:winexe /platform:x64 /optimize+ /win32icon:src-tauri\icons\icon.ico /out:PortableRelease\KiraRS.exe /resource:src-tauri\target\release\KiraRS.exe,KiraRS-app.exe /resource:src-tauri\target\release\WebView2Loader.dll,WebView2Loader.dll portable\Launcher.cs
+    if ($LASTEXITCODE) { throw 'Main launcher compilation failed' }
 
-    # 2. Full offline portable EXE (~431 MB): also embeds WebView2 Fixed Version Runtime
-    & $csc /nologo /target:winexe /platform:x64 /optimize+ /win32icon:src-tauri\icons\icon.ico /out:PortableRelease\KiraRS-Portable-With-WebView2.exe /resource:src-tauri\target\release\KiraRS.exe,KiraRS.exe /resource:src-tauri\target\release\WebView2Loader.dll,WebView2Loader.dll "/resource:$cab,webview.cab" portable\Launcher.cs
+    # 2. Full offline portable EXE (~431 MB): also embeds WebView2 Fixed Version Runtime for older Windows 10 PCs
+    & $csc /nologo /target:winexe /platform:x64 /optimize+ /win32icon:src-tauri\icons\icon.ico /out:PortableRelease\KiraRS-Portable-With-WebView2.exe /resource:src-tauri\target\release\KiraRS.exe,KiraRS-app.exe /resource:src-tauri\target\release\WebView2Loader.dll,WebView2Loader.dll "/resource:$cab,webview.cab" portable\Launcher.cs
     if ($LASTEXITCODE) { throw 'Full portable launcher compilation failed' }
 
-    Get-Item PortableRelease\KiraRS-Lite.exe, PortableRelease\KiraRS-Portable-With-WebView2.exe | Select-Object FullName, Length
+    Get-Item PortableRelease\KiraRS.exe, PortableRelease\KiraRS-Portable-With-WebView2.exe | Select-Object FullName, Length
 } finally {
     Pop-Location
 }
