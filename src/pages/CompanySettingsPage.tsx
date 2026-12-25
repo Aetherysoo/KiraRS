@@ -48,6 +48,7 @@ interface CompanySettingsPageProps {
   session: CompanySession;
   allowDelete: boolean;
   onAllowDeleteChange: (enabled: boolean) => void;
+  onUpdateFound?: (res: UpdateCheckResult) => void;
   onProfileUpdated: (profile: CompanyProfile) => void;
   onFiscalYearsChanged: () => void;
   onCompanyDeleted: () => void;
@@ -57,6 +58,7 @@ export const CompanySettingsPage: React.FC<CompanySettingsPageProps> = ({
   session,
   allowDelete,
   onAllowDeleteChange,
+  onUpdateFound,
   onProfileUpdated,
   onFiscalYearsChanged,
   onCompanyDeleted,
@@ -160,7 +162,9 @@ export const CompanySettingsPage: React.FC<CompanySettingsPageProps> = ({
         token: null,
       });
       setUpdateResult(res);
-      if (!res.updateAvailable) {
+      if (res.updateAvailable) {
+        onUpdateFound?.(res);
+      } else {
         setUpdateStatusMsg(`You are already on the latest version (v${res.currentVersion}).`);
       }
     } catch (err) {

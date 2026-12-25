@@ -320,16 +320,19 @@ export default function App() {
             >
               Close
             </button>
-            {availableUpdate.assetApiUrl && (
-              <button
-                type="button"
-                disabled={installingBannerUpdate}
-                onClick={handleInstallBannerUpdate}
-                className="rounded bg-emerald-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
-              >
-                {installingBannerUpdate ? 'Downloading & Restarting...' : 'Update Now'}
-              </button>
-            )}
+            <button
+              type="button"
+              disabled={installingBannerUpdate || !availableUpdate.assetApiUrl}
+              onClick={handleInstallBannerUpdate}
+              title={
+                !availableUpdate.assetApiUrl
+                  ? 'No KiraRS.exe asset attached to this preview release'
+                  : 'Download and install update'
+              }
+              className="rounded bg-emerald-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
+            >
+              {installingBannerUpdate ? 'Downloading & Restarting...' : 'Update Now'}
+            </button>
           </div>
         </div>
       )}
@@ -673,6 +676,11 @@ export default function App() {
               session={session}
               allowDelete={allowDelete}
               onAllowDeleteChange={handleAllowDeleteChange}
+              onUpdateFound={(res) => {
+                setAvailableUpdate(res);
+                setUpdateBannerDismissed(false);
+                setUpdateDetailsOpen(true);
+              }}
               onProfileUpdated={handleProfileUpdated}
               onFiscalYearsChanged={async () => {
                 // Re-fetch session info if needed; keep active session intact
