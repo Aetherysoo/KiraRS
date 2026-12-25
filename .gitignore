@@ -1,0 +1,21 @@
+# Dependencies
+node_modules/
+
+# Build outputs
+dist/
+src-tauri/target/
+src-tauri/gen/
+PortableRelease/
+
+# Local company databases & test data
+TestingCom/
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+
+# Logs & OS files
+*.log
+.DS_Store
+Thumbs.db

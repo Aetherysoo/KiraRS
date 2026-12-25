@@ -1,0 +1,147 @@
+@page {
+  size: A4 portrait;
+  margin: 0;
+}
+
+.print-only {
+  display: none;
+}
+
+@media print {
+  html,
+  body,
+  #root,
+  #root > div,
+  main {
+    display: block !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    width: auto !important;
+    overflow: visible !important;
+    background: #ffffff !important;
+    background-color: #ffffff !important;
+    color: #000000 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: none !important;
+    box-shadow: none !important;
+    font-size: 9.5pt;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* Restore clean A4 margins on the printed content while @page margin: 0
+     automatically suppresses WebView2 / Chromium default headers and footers.
+     Extra left padding (22mm) leaves clear space for binder punch holes. */
+  body {
+    width: 210mm !important;
+    box-sizing: border-box !important;
+    padding: 12mm 10mm 12mm 22mm !important;
+  }
+
+  /* Force strict black-and-white printing across all reports, vouchers, and invoices */
+  *,
+  *::before,
+  *::after {
+    color: #000000 !important;
+    background: transparent !important;
+    background-color: transparent !important;
+    background-image: none !important;
+    border-color: #000000 !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+    overflow: visible !important;
+    scrollbar-width: none !important;
+    filter: grayscale(100%) !important;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    background-color: #ffffff !important;
+  }
+
+  *::-webkit-scrollbar {
+    display: none !important;
+    width: 0 !important;
+    height: 0 !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-only {
+    display: block !important;
+    background: #ffffff !important;
+    background-color: #ffffff !important;
+    border: none !important;
+    box-shadow: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .print-classic-serif {
+    font-family: 'Times New Roman', Georgia, serif;
+  }
+
+  .print-classic-mono {
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 8.5pt;
+    line-height: 1.35;
+  }
+
+  .print-soa-sans {
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 9pt;
+    line-height: 1.35;
+  }
+
+  .print-table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  .print-table thead {
+    display: table-header-group;
+  }
+
+  .print-table tfoot {
+    display: table-footer-group;
+  }
+
+  .print-table tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .print-dashed-top {
+    border-top: 1px dashed #000000 !important;
+  }
+
+  .print-dashed-bottom {
+    border-bottom: 1px dashed #000000 !important;
+  }
+
+  .print-double-bottom {
+    border-bottom: 3px double #000000 !important;
+  }
+
+  .print-section-avoid-break {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .print-page-break {
+    break-before: page;
+    page-break-before: always;
+  }
+
+  .print-voucher-page {
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: space-between !important;
+    min-height: 265mm !important;
+  }
+}

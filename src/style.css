@@ -1,0 +1,15 @@
+@import "tailwindcss";
+@import "./print/print.css";
+
+@layer base {
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+    background-color: #f1f5f9;
+    color: #0f172a;
+    font-size: 13px;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}

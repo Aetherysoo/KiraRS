@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#1e3a8a"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#34d399"/>
+      <stop offset="100%" stop-color="#059669"/>
+    </linearGradient>
+  </defs>
+  <!-- Rounded app tile -->
+  <rect x="6" y="6" width="116" height="116" rx="26" fill="url(#bg)" stroke="#334155" stroke-width="2"/>
+  <!-- Subtle ledger lines -->
+  <line x1="26" y1="98" x2="102" y2="98" stroke="#334155" stroke-width="2.5" stroke-linecap="round"/>
+  <line x1="26" y1="104" x2="102" y2="104" stroke="#34d399" stroke-width="2.5" stroke-linecap="round" opacity="0.85"/>
+  <!-- Stylized K stem -->
+  <rect x="30" y="28" width="14" height="58" rx="4" fill="#ffffff"/>
+  <!-- Upper arm of K (emerald growth / balanced debit-credit) -->
+  <path d="M46 56 L77 28 L94 28 L61 57 Z" fill="url(#accent)"/>
+  <!-- Lower arm of K (crisp white) -->
+  <path d="M55 53 L96 86 L78 86 L46 60 Z" fill="#ffffff"/>
+  <!-- Balance dot accent -->
+  <circle cx="94" cy="40" r="6" fill="#38bdf8"/>
+</svg>
