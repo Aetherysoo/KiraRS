@@ -6,6 +6,7 @@ dist/
 src-tauri/target/
 src-tauri/gen/
 PortableRelease/
+Release/
 
 # Local company databases & test data
 TestingCom/
