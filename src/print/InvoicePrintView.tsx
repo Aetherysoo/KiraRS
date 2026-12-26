@@ -33,7 +33,6 @@ export const InvoicePrintView: React.FC<InvoicePrintViewProps> = ({
   const partyCode = (party?.code || doc.partyCode || '').trim().toUpperCase();
   const partyAddr = (party?.address || '').trim().toUpperCase();
   const descLine = (doc.description || '').trim().toUpperCase();
-  const postDateStr = doc.postedAt ? formatDmy(doc.postedAt) : formatDmy(doc.date);
 
   return (
     <div className="print-only text-black">
@@ -77,13 +76,13 @@ export const InvoicePrintView: React.FC<InvoicePrintViewProps> = ({
                 <span className="mr-2">:</span>
                 <span>{formatDmy(doc.date)}</span>
               </div>
-              <div className="flex">
-                <span className="w-24 shrink-0">
-                  {doc.dueDate ? 'Due Date' : 'Post Date'}
-                </span>
-                <span className="mr-2">:</span>
-                <span>{doc.dueDate ? formatDmy(doc.dueDate) : postDateStr}</span>
-              </div>
+              {doc.dueDate && (
+                <div className="flex">
+                  <span className="w-24 shrink-0">Due Date</span>
+                  <span className="mr-2">:</span>
+                  <span>{formatDmy(doc.dueDate)}</span>
+                </div>
+              )}
               <div className="flex">
                 <span className="w-24 shrink-0">Ref No</span>
                 <span className="mr-2">:</span>

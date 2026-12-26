@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { tauriApi } from '../api/tauri';
+import { OfficialReceiptPrintView } from '../print/OfficialReceiptPrintView';
 import { VoucherPrintView } from '../print/VoucherPrintView';
 import type {
   Account,
@@ -55,6 +56,7 @@ export const VoucherEditor: React.FC<VoucherEditorProps> = ({
   const [doc, setDoc] = useState<DocumentRecord>(initialDoc);
   const [saving, setSaving] = useState(false);
   const [posting, setPosting] = useState(false);
+  const [printMode, setPrintMode] = useState<'VOUCHER' | 'RECEIPT'>('VOUCHER');
   const [reversing, setReversing] = useState(false);
   const [reverseModalOpen, setReverseModalOpen] = useState(false);
   const [reversalDate, setReversalDate] = useState(todayIsoDate());
@@ -304,8 +306,15 @@ export const VoucherEditor: React.FC<VoucherEditorProps> = ({
     }
   };
 
+  const triggerPrint = (mode: 'VOUCHER' | 'RECEIPT') => {
+    setPrintMode(mode);
+    window.setTimeout(() => {
+      window.print();
+    }, 50);
+  };
+
   const handlePrint = () => {
-    window.print();
+    triggerPrint('VOUCHER');
   };
 
   return (
@@ -359,6 +368,16 @@ export const VoucherEditor: React.FC<VoucherEditorProps> = ({
             >
               Print Voucher
             </button>
+            {doc.kind === 'RV' && (
+              <button
+                type="button"
+                onClick={() => triggerPrint('RECEIPT')}
+                title="Print an Official Receipt for this Receiving Voucher"
+                className="rounded border border-blue-600 bg-white px-3 py-1.5 text-xs font-semibold text-blue-700 hover:bg-blue-50"
+              >
+                Print Receipt
+              </button>
+            )}
             {doc.status === 'DRAFT' && (
               <>
                 <button
@@ -729,11 +748,19 @@ export const VoucherEditor: React.FC<VoucherEditorProps> = ({
       </div>
 
       {/* Print Layout */}
-      <VoucherPrintView
-        company={session.profile}
-        doc={doc}
-        accountsById={accountsById}
-      />
+      {doc.kind === 'RV' && printMode === 'RECEIPT' ? (
+        <OfficialReceiptPrintView
+          company={session.profile}
+          doc={doc}
+          accountsById={accountsById}
+        />
+      ) : (
+        <VoucherPrintView
+          company={session.profile}
+          doc={doc}
+          accountsById={accountsById}
+        />
+      )}
 
       {/* Reverse Modal */}
       <Modal

@@ -27,7 +27,6 @@ export const VoucherPrintView: React.FC<VoucherPrintViewProps> = ({
   const totalCredit = sumDecimals(doc.lines.map((l) => l.credit));
   const payeeLine = (doc.payeeOrPayer || doc.partyName || '').trim().toUpperCase();
   const descLine = (doc.description || '').trim().toUpperCase();
-  const postDateStr = doc.postedAt ? formatDmy(doc.postedAt) : formatDmy(doc.date);
 
   return (
     <div className="print-only text-black">
@@ -60,11 +59,6 @@ export const VoucherPrintView: React.FC<VoucherPrintViewProps> = ({
                 <span className="w-24 shrink-0">Date</span>
                 <span className="mr-2">:</span>
                 <span>{formatDmy(doc.date)}</span>
-              </div>
-              <div className="flex">
-                <span className="w-24 shrink-0">Post Date</span>
-                <span className="mr-2">:</span>
-                <span>{postDateStr}</span>
               </div>
               <div className="flex">
                 <span className="w-24 shrink-0">Cheque No</span>
